@@ -1,0 +1,25 @@
+Erholung-Belastungs-Check: Offline-Paket für das iPad
+
+DATEIEN (alle zusammen in einen Ordner legen)
+index.html, manifest.webmanifest, sw.js, icon-192.png, icon-512.png
+
+EINRICHTUNG (empfohlen, einmalig mit Internet)
+1. Ordner auf einen Webserver mit HTTPS legen (z. B. Schul- oder Vereinsserver,
+   GitHub Pages, Netlify). Ohne HTTPS funktioniert der Offline-Speicher nicht.
+2. Auf dem iPad in Safari die Adresse öffnen.
+3. Teilen-Symbol, dann "Zum Home-Bildschirm". Die App einmal von dort öffnen.
+4. Danach läuft sie ohne Internet. Updates: Dateien auf dem Server ersetzen und
+   in sw.js den Namen "ebc-v1" hochzählen (z. B. "ebc-v2").
+
+DATEN UND SICHERUNG
+- Verlauf und Trainer-Codes liegen nur lokal im Speicher der App auf dem iPad.
+- Unter "Datensicherung": "Sicherung speichern" erzeugt eine JSON-Datei (Ablage in
+  "Dateien" oder iCloud Drive). "Wiederherstellen" liest sie wieder ein und führt
+  sie mit vorhandenen Daten zusammen.
+- Löschst du Safari-Websitedaten oder die Home-Bildschirm-App, sind lokale Daten weg.
+  Sichere deshalb regelmäßig, besonders vor iPadOS-Updates oder Gerätewechsel.
+- PDFs werden offline erzeugt und landen im Ordner "Downloads".
+
+DATENSCHUTZ
+Es werden keine Daten an Server gesendet. Ergebnis-Codes geben die Kinder selbst weiter.
+Bei Minderjährigen Einwilligung der Sorgeberechtigten einholen.

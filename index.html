@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Erholung-Check"><meta name="theme-color" content="#2456d6">
+<title>Erholung und Belastung – Check für junge Sportler:innen</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--tx:#1b2633;--mu:#586a7d;--ac:#2456d6;--rec:#168a45;--str:#d9560b;--bd:#d8e1eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1720;--card:#18222e;--tx:#e8eef5;--mu:#a0b1c3;--ac:#7aa5ff;--rec:#4ade80;--str:#fb923c;--bd:#2a3846}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1720;--card:#18222e;--tx:#e8eef5;--mu:#a0b1c3;--ac:#7aa5ff;--rec:#4ade80;--str:#fb923c;--bd:#2a3846}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px;margin:0 0 14px}
+h1{font-size:1.5rem;margin:.2em 0}h2{font-size:1.15rem;margin:.2em 0 .6em}p{margin:.5em 0}.mu{color:var(--mu);font-size:.9rem}
+button{font:inherit;color:var(--tx);background:var(--card);border:1.5px solid var(--bd);border-radius:10px;padding:10px 14px;cursor:pointer;min-height:44px}
+button:hover{border-color:var(--ac)}button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.opts button{flex:1 1 70px}
+.big{font-size:1.25rem;margin:18px 0 6px}
+.prog{height:8px;background:var(--bd);border-radius:5px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ac)}
+.row{margin:12px 0}.row b{font-weight:600}.trk{height:14px;background:var(--bd);border-radius:7px;overflow:hidden;margin-top:4px}.trk i{display:block;height:100%}
+.r i{background:var(--rec)}.s i{background:var(--str)}
+.bal{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--str),var(--bd) 50%,var(--rec));margin:26px 0 6px}
+.bal u{position:absolute;top:-6px;width:6px;height:26px;background:var(--tx);border-radius:3px;text-decoration:none;transform:translateX(-3px)}
+input[type=text]{font:inherit;width:100%;padding:10px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:6px 4px;border-bottom:1px solid var(--bd);text-align:left}
+.warn{border-left:5px solid var(--str)}.ok{border-left:5px solid var(--rec)}
+.scroll{overflow-x:auto}
+@media print{button,.noprint{display:none}body{background:#fff}}
+</style></head><body><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+//SCORE-START
+const SC=[["Körperliche Fitness","r"],["Schlaf und Erholung","r"],["Mentale Frische","r"],["Wohlbefinden und Spaß","r"],["Körperliche Beanspruchung","s"],["Schul- und Alltagsstress","s"],["Druck im Sport","s"],["Negative Gefühle","s"]];
+function score(a,order,max){const sc=SC.map(()=>[]);order.forEach((o,i)=>{if(a[i]!=null)sc[o[0]].push(a[i]/max)});
+const mean=x=>x.reduce((p,c)=>p+c,0)/x.length;
+const m=sc.map(x=>x.length>=2?mean(x):null);
+const avg=f=>{const v=m.filter((x,i)=>x!=null&&SC[i][1]===f);return v.length>=3?mean(v):null};
+const rec=avg("r"),str=avg("s");return{m,rec,str,bal:rec==null||str==null?null:rec-str}}
+const band=x=>x<.34?0:x<.67?1:2;
+//SCORE-END
+const IT={
+j:[["Ich fühlte mich körperlich fit.","Mein Körper fühlte sich leistungsfähig an.","Ich hatte viel Kraft im Training und im Alltag."],
+["Ich habe gut geschlafen.","Ich war morgens ausgeruht.","Ich hatte genug Zeit zum Ausruhen."],
+["Ich konnte mich gut konzentrieren.","Ich war geistig frisch.","Ich konnte mir Neues leicht merken."],
+["Ich hatte gute Laune.","Ich hatte Spaß mit Freunden oder Familie.","Ich war mit mir zufrieden und fühlte mich wohl."],
+["Meine Muskeln fühlten sich müde oder schwer an.","Ich hatte Schmerzen oder Verspannungen.","Nach dem Training war ich sehr erschöpft."],
+["Ich hatte viel Stress in Schule oder Ausbildung.","Mir waren Termine und Aufgaben zu viel.","Ich hatte zu wenig Freizeit."],
+["Ich fühlte mich im Sport unter Druck gesetzt.","Ich hatte Angst, im Sport Fehler zu machen.","Training oder Wettkampf war mir zu viel."],
+["Ich war gereizt oder genervt.","Ich war traurig oder niedergeschlagen.","Ich war angespannt oder nervös."]],
+k:[["Ich hatte viel Power im Körper.","Ich konnte gut rennen und toben.","Ich habe mich stark gefühlt."],
+["Ich habe gut geschlafen.","Ich war morgens ausgeschlafen.","Ich konnte mich genug ausruhen."],
+["Ich konnte gut aufpassen.","Mein Kopf war frisch und wach.","Ich konnte mir Dinge gut merken."],
+["Ich war gut drauf.","Ich hatte Spaß mit Freunden oder Familie.","Ich habe mich wohlgefühlt."],
+["Meine Beine oder Arme waren müde und schwer.","Mir hat etwas wehgetan.","Nach dem Training war ich total k.o."],
+["In der Schule war viel los und das hat mich gestresst.","Mir war alles zu viel.","Ich hatte zu wenig Zeit zum Spielen."],
+["Ich habe mich im Sport unter Druck gefühlt.","Ich hatte Angst, im Sport etwas falsch zu machen.","Training oder Wettkampf war mir zu viel."],
+["Ich war genervt oder wütend.","Ich war traurig.","Ich war aufgeregt oder hatte ein mulmiges Gefühl."]]};
+const TIP=["Plane nach harten Einheiten bewusst lockere Tage oder Pausen ein.","Feste Schlafenszeiten, Bildschirm früh weglegen, genug Schlaf (Kinder etwa 9–11 Std., Jugendliche etwa 8–10 Std.).","Kurze Pausen beim Lernen, Bewegung an der frischen Luft, regelmäßig essen und trinken.","Zeit für Freunde, Familie und Hobbys außerhalb des Sports einplanen.","Sprich mit deinem Trainer oder deiner Trainerin über Umfang und Pausen. Bei anhaltenden Schmerzen: Ärztin oder Arzt fragen.","Schau mit Eltern oder Lehrkräften, was sich entzerren lässt (Termine, Hausaufgaben).","Sprich mit Trainer:in oder Eltern darüber, wie viel Druck du spürst. Fehler gehören zum Lernen dazu.","Rede mit jemandem, dem du vertraust, über deine Gefühle."];
+const LAB={j:["nie","","","","","","immer"],k:["nie","selten","manchmal","oft","immer"]};
+const S={v:null,i:0,a:[],order:[],nick:"",team:"",save:false};
+const NAME=["Erholung","Belastung"];
+function ORD(){const o=[];for(let j=0;j<3;j++)for(let s=0;s<8;s++)o.push([s,j]);return o}
+function build(){S.order=ORD();S.a=S.order.map(()=>null);S.i=0}
+function start(){$("#app").innerHTML=`<div class="card"><h1>Erholung-Belastungs-Check</h1>
+<p>Wie erholt und wie belastet warst du in den letzten Tagen? Es gibt keine richtigen oder falschen Antworten. Antworte so, wie es für dich gestimmt hat.</p>
+<p class="mu">Das ist ein Selbst-Check zur Orientierung, kein Test und keine Diagnose.</p>
+<h2>Wie alt bist du?</h2><div class="opts"><button class="p" id="k">8 bis 12 Jahre</button><button class="p" id="j">13 bis 17 Jahre</button></div>
+<p><label>Spitzname oder Kürzel (optional, kein echter Name nötig)<input type="text" id="nick" maxlength="20"></label></p>
+<p><label>Team-Code von deinem Trainer oder deiner Trainerin (optional)<input type="text" id="team" maxlength="12"></label></p>
+<p><label><input type="checkbox" id="sv"> Ergebnis auf diesem Gerät speichern, um den Verlauf zu sehen</label></p>
+<button id="hs">Verlauf anzeigen</button> <button id="qs">Quellen und Hinweise</button> <button id="tv">Für Trainer:innen</button> <button id="bu">Datensicherung</button></div>`;
+$("#k").onclick=()=>go("k");$("#j").onclick=()=>go("j");$("#hs").onclick=hist;$("#qs").onclick=src;$("#tv").onclick=trainer;$("#bu").onclick=backup;
+function go(v){S.v=v;S.nick=$("#nick").value.trim();S.team=$("#team").value.trim();S.save=$("#sv").checked;build();q()}}
+function q(){const v=S.v,[s,j]=S.order[S.i],max=v==="j"?6:4,n=S.order.length;
+let b="";for(let x=0;x<=max;x++){const l=LAB[v][x];b+=`<button data-x="${x}">${v==="j"?x:""}${l?(v==="j"?"<br>":"")+l:""}</button>`}
+$("#app").innerHTML=`<div class="card"><div class="prog"><i style="width:${S.i/n*100}%"></i></div><p class="mu">Frage ${S.i+1} von ${n} · In den letzten ${v==="j"?"3 Tagen und Nächten":"Tagen"} …</p>
+<p class="big">${esc(IT[v][s][j])}</p><div class="opts">${b}</div>
+<button id="nu">Ich verstehe das nicht</button> <button id="bk"${S.i?"":" disabled"}>Zurück</button> <button id="ab">Abbrechen</button></div>`;
+document.querySelectorAll("[data-x]").forEach(e=>e.onclick=()=>nx(+e.dataset.x));
+$("#nu").onclick=()=>nx(null);$("#bk").onclick=()=>{S.i--;q()};$("#ab").onclick=start;
+function nx(x){S.a[S.i]=x;S.i++;S.i>=n?res():q()}}
+function res(){const max=S.v==="j"?6:4,r=score(S.a,S.order,max),pc=x=>x==null?"–":Math.round(x*100)+" %";
+if(r.bal==null){$("#app").innerHTML=`<div class="card"><h2>Zu wenige Antworten</h2><p>Für eine Auswertung brauchen wir mehr Antworten. Frag gern eine erwachsene Person, wenn du Wörter nicht verstehst.</p><button class="p" id="r">Neu starten</button></div>`;$("#r").onclick=start;return}
+const rows=SC.map((c,i)=>{const x=r.m[i],f=c[1];const t=x==null?"keine Angabe":(f==="r"?["niedrig","mittel","gut"]:["gering","mittel","hoch"])[band(x)];
+return`<div class="row ${f}"><b>${c[0]}</b> <span class="mu">${t} (${pc(x)})</span><div class="trk"><i style="width:${(x||0)*100}%"></i></div></div>`}).join("");
+const lowR=r.m.map((x,i)=>[x,i]).filter(o=>o[0]!=null&&SC[o[1]][1]==="r"&&o[0]<.5).sort((a,b)=>a[0]-b[0])[0];
+const hiS=r.m.map((x,i)=>[x,i]).filter(o=>o[0]!=null&&SC[o[1]][1]==="s"&&o[0]>=.5).sort((a,b)=>b[0]-a[0])[0];
+const bt=r.bal>=.2?"Deine Erholung überwiegt gerade. Das ist ein gutes Zeichen.":r.bal<=-.2?"Deine Belastung überwiegt gerade. Achte jetzt besonders auf Pausen und Schlaf.":"Erholung und Belastung sind gerade ungefähr im Gleichgewicht.";
+const warn=r.bal<=-.2||(r.m[7]!=null&&r.m[7]>=.67);
+let tips="";if(lowR)tips+=`<p><b>Wenig Erholung bei „${SC[lowR[1]][0]}“:</b> ${TIP[lowR[1]]}</p>`;if(hiS)tips+=`<p><b>Hohe Belastung bei „${SC[hiS[1]][0]}“:</b> ${TIP[hiS[1]]}</p>`;
+if(!tips)tips="<p>Aktuell gibt es keinen besonders auffälligen Bereich. Mach den Check ruhig regelmäßig, um Veränderungen zu bemerken.</p>";
+const pos=(r.bal+1)/2*100;S.last={r,lowR:lowR?lowR[1]:null,hiS:hiS?hiS[1]:null,bt,warn};const code=enc();
+$("#app").innerHTML=`<div class="card ${warn?"warn":"ok"}"><h1>Dein Ergebnis${S.nick?", "+esc(S.nick):""}</h1><p>${bt}</p>
+<div class="bal"><u style="left:${pos}%"></u></div><div class="mu" style="display:flex;justify-content:space-between"><span>mehr Belastung</span><span>mehr Erholung</span></div>
+<p class="mu">Erholung gesamt: ${pc(r.rec)} · Belastung gesamt: ${pc(r.str)}</p></div>
+<div class="card"><h2>Die acht Bereiche</h2>${rows}<p class="mu">Grün = Erholung (höher ist besser). Orange = Belastung (niedriger ist besser).</p></div>
+<div class="card"><h2>Tipps für dich</h2>${tips}${warn?`<p><b>Sprich mit jemandem darüber.</b> Wenn du dich über längere Zeit belastet, traurig oder erschöpft fühlst, red mit Eltern, Trainer:in, Lehrkraft oder Kinder- und Jugendärzt:in. Du musst damit nicht allein bleiben. Telefonische Hilfe für Kinder und Jugendliche: „Nummer gegen Kummer“, 116 111 (kostenlos).</p>`:""}</div>
+<div class="card noprint"><h2>Dein Ergebnis-Code und PDF</h2><p class="mu">Wenn du möchtest, kannst du den Code deinem Trainer oder deiner Trainerin schicken. Du entscheidest selbst, ob du ihn weitergibst.</p><input type="text" id="cd" readonly value="${esc(code)}"><div class="opts"><button id="cp">Code kopieren</button><button id="pd">Als PDF speichern</button></div><p class="mu" id="msg"></p></div>
+<p class="mu">Orientierungswerte: Die Stufen (unter 34 %, 34–66 %, ab 67 %) sind Faustwerte und keine Normwerte. Dieser Check ersetzt keine ärztliche oder psychologische Beratung.</p>
+<div class="noprint"><button class="p" id="r">Neu starten</button> <button id="hs">Verlauf</button> <button id="qs">Quellen</button></div>`;
+$("#r").onclick=start;$("#hs").onclick=hist;$("#qs").onclick=src;$("#pd").onclick=pdfSingle;
+$("#cp").onclick=()=>{const c=$("#cd");c.select();try{navigator.clipboard.writeText(c.value).then(()=>msg("Code kopiert."),()=>msg("Bitte den Code markieren und kopieren."))}catch(e){msg("Bitte den Code markieren und kopieren.")}};
+if(S.save)try{const h=JSON.parse(localStorage.getItem("ebk")||"[]");h.push({d:new Date().toISOString().slice(0,10),n:S.nick,v:S.v,r:r.rec,s:r.str,b:r.bal});localStorage.setItem("ebk",JSON.stringify(h.slice(-60)));S.save=false}catch(e){}}
+function hist(){let h=[];try{h=JSON.parse(localStorage.getItem("ebk")||"[]")}catch(e){}
+const p=x=>Math.round(x*100)+" %";
+$("#app").innerHTML=`<div class="card"><h1>Verlauf</h1>${h.length?`<div class="scroll"><table><tr><th>Datum</th><th>Name</th><th>Erholung</th><th>Belastung</th><th>Bilanz</th></tr>${h.slice().reverse().map(e=>`<tr><td>${esc(e.d)}</td><td>${esc(e.n||"–")}</td><td>${p(e.r)}</td><td>${p(e.s)}</td><td>${e.b>=0?"+":""}${Math.round(e.b*100)}</td></tr>`).join("")}</table></div><p class="mu">Bilanz = Erholung minus Belastung (in Prozentpunkten). Die Daten bleiben nur in diesem Browser.</p>`:"<p>Noch keine gespeicherten Ergebnisse. Setze beim Start das Häkchen zum Speichern.</p>"}
+<button class="p" id="b">Zurück</button> ${h.length?'<button id="d">Verlauf löschen</button>':""}</div>`;
+$("#b").onclick=start;if(h.length)$("#d").onclick=()=>{try{localStorage.removeItem("ebk")}catch(e){}hist()}}
+function src(){$("#app").innerHTML=`<div class="card"><h1>Wissenschaftliche Grundlage</h1>
+<p><b>Wichtig:</b> Die Fragen dieses Checks sind eigene, altersgerecht formulierte Items. Sie lehnen sich an das Stress-Erholungs-Modell und die Skalenlogik der unten genannten Verfahren an, sind aber <b>nicht</b> der RESTQ-Sport und nicht der ARSS/SRSS und wurden noch nicht psychometrisch validiert. Es gibt daher keine Normwerte. Für Leistungssport-Monitoring sollten die validierten Originalverfahren genutzt werden.</p>
+<p class="mu">Gestaltungsprinzipien: kurzer Bezugszeitraum, gleich viele Erholungs- und Beanspruchungsbereiche, je 3 Items pro Bereich, einfache Sprache und die Option „Ich verstehe das nicht“ (nach Kölling et al., 2019). Ein Bereich wird nur gewertet, wenn mindestens 2 von 3 Fragen beantwortet sind.</p>
+<h2>Quellen</h2><ul>
+<li>Kellmann, M., &amp; Kallus, K. W. (2001). <i>Recovery-Stress Questionnaire for Athletes: User manual.</i> Human Kinetics.</li>
+<li>Kallus, K. W. (1995). <i>Der Erholungs-Belastungs-Fragebogen (EBF).</i> Swets &amp; Zeitlinger.</li>
+<li>Kellmann, M., Kölling, S., &amp; Hitzschke, B. (2016). <i>Das Akutmaß und die Kurzskala zur Erfassung von Erholung und Beanspruchung im Sport (Manual).</i> Sportverlag Strauß.</li>
+<li>Kölling, S., Ferrauti, A., Meyer, T., Pfeiffer, M., &amp; Kellmann, M. (2019). Modification and applicability of questionnaires to assess the recovery-stress state among adolescent and child athletes. <i>Frontiers in Physiology, 10</i>, 1414. https://doi.org/10.3389/fphys.2019.01414</li>
+<li>Kellmann, M. (2010). Preventing overtraining in athletes in high-intensity sports and stress/recovery monitoring. <i>Scandinavian Journal of Medicine &amp; Science in Sports, 20</i>(S2), 95–102.</li>
+<li>Kellmann, M., &amp; Beckmann, J. (Eds.). (2018). <i>Sport, recovery, and performance.</i> Routledge.</li>
+<li>Kellmann, M., et al. (2018). Recovery and performance in sport: Consensus statement. <i>International Journal of Sports Physiology and Performance, 13</i>(2), 240–245.</li>
+<li>Meeusen, R., et al. (2013). Prevention, diagnosis and treatment of the overtraining syndrome (ECSS/ACSM). <i>Medicine &amp; Science in Sports &amp; Exercise, 45</i>(1), 186–205.</li>
+<li>DiFiori, J. P., et al. (2014). Overuse injuries and burnout in youth sports: A position statement from the AMSSM. <i>British Journal of Sports Medicine, 48</i>(4), 287–288.</li></ul>
+<p class="mu">Datenschutz: Es werden keine Daten automatisch übertragen. Ergebnis-Codes gibst du selbst weiter. Speichern erfolgt nur auf Wunsch lokal im Browser.</p>
+<button class="p" id="b">Zurück</button></div>`;$("#b").onclick=start}
+const flag=r=>r.bal<=-.2||(r.m[7]!=null&&r.m[7]>=.67),pcs=x=>x==null?"-":Math.round(x*100)+" %",sg=b=>(b>=0?"+":"")+Math.round(b*100);
+function chk(s){let c=0;for(const ch of s)c=(c*31+ch.charCodeAt(0))%1296;return c.toString(36).toUpperCase().padStart(2,"0")}
+const cl=(t,n)=>(t||"").replace(/[^A-Za-z0-9ÄÖÜäöüß-]/g,"").slice(0,n)||"-";
+function enc(){const body=["EBC1",cl(S.team,12),cl(S.nick,12),new Date().toISOString().slice(2,10).replace(/-/g,""),S.v,S.a.map(x=>x==null?"x":x).join("")].join(".");return body+"."+chk(body)}
+function dec(s){const p=s.trim().split(".");if(p.length!==7||p[0]!=="EBC1"||!/^[jk]$/.test(p[4])||!/^[0-6x]{24}$/.test(p[5])||!/^\d{6}$/.test(p[3])||chk(p.slice(0,6).join("."))!==p[6].toUpperCase())return null;
+const max=p[4]==="j"?6:4,a=[...p[5]].map(c=>c==="x"?null:+c);if(a.some(x=>x!=null&&x>max))return null;const r=score(a,ORD(),max);if(r.bal==null)return null;const d=p[3];
+return{team:p[1],n:p[2]==="-"?"(ohne Name)":p[2],d:d.slice(4)+"."+d.slice(2,4)+".20"+d.slice(0,2),v:p[4],r}}
+const msg=t=>{const e=$("#msg");if(e)e.textContent=t};
+function mk(){const pages=[[]];let y=20;const MM=2.8346,P=()=>pages[pages.length-1];
+const M={"„":132,"“":147,"”":148,"–":150,"’":146,"—":151},cv=s=>[...String(s)].map(c=>{const k=M[c]||c.charCodeAt(0);return String.fromCharCode(k<256?k:63)}).join("").replace(/[\\()]/g,"\\$&");
+const col=c=>c.map(v=>(v/255).toFixed(3)).join(" ");
+const pg=n=>{if(y>280-n){pages.push([]);y=20}};
+const T=(x,yy,s,sz,b,c)=>P().push(`BT /${b?"F2":"F1"} ${sz} Tf ${col(c)} rg ${(x*MM).toFixed(1)} ${((297-yy)*MM).toFixed(1)} Td (${cv(s)}) Tj ET`);
+const R=(x,yy,w,h,c)=>P().push(`${col(c)} rg ${(x*MM).toFixed(1)} ${((297-yy-h)*MM).toFixed(1)} ${(w*MM).toFixed(1)} ${(h*MM).toFixed(1)} re f`);
+const wrap=(s,sz)=>{const max=Math.floor(175*MM/(sz*.52)),out=[];let l="";String(s).split(" ").forEach(w=>{if((l+" "+w).trim().length>max){out.push(l);l=w}else l=(l+" "+w).trim()});out.push(l);return out};
+return{gap(n){y+=n},
+t(txt,sz,b,c){wrap(txt,sz).forEach(l=>{pg(0);T(18,y,l,sz,b,c||[30,40,55]);y+=sz*.5+1.4})},
+bar(label,sub,x,f){pg(14);T(18,y,label+"  "+sub,10,0,[30,40,55]);y+=2.5;R(18,y,170,3.5,[222,228,235]);R(18,y,170*x,3.5,f==="r"?[22,138,69]:[217,86,11]);y+=8},
+row(cs,xs,b){pg(6);cs.forEach((c,i)=>T(xs[i],y,c,9,b,[30,40,55]));y+=6},
+out(){let s="%PDF-1.4\n",off=[];const add=b=>{off.push(s.length);s+=`${off.length} 0 obj\n${b}\nendobj\n`};
+add("<</Type/Catalog/Pages 2 0 R>>");add(`<</Type/Pages/Kids[${pages.map((_,i)=>`${6+2*i} 0 R`).join(" ")}]/Count ${pages.length}>>`);
+add("<</Type/Font/Subtype/Type1/BaseFont/Helvetica/Encoding/WinAnsiEncoding>>");add("<</Type/Font/Subtype/Type1/BaseFont/Helvetica-Bold/Encoding/WinAnsiEncoding>>");
+pages.forEach((p,i)=>{const c=p.join("\n");add(`<</Length ${c.length}>>\nstream\n${c}\nendstream`);add(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R/F2 4 0 R>>>>/Contents ${5+2*i} 0 R>>`)});
+const xr=s.length;s+=`xref\n0 ${off.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,"0")+" 00000 n \n").join("")+`trailer\n<</Size ${off.length+1}/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`;
+return Uint8Array.from(s,c=>c.charCodeAt(0))}}}
+function dlFile(name,data,type){const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+function savePdf(o,name){dlFile(name,o.out(),"application/pdf");msg("PDF erstellt. Du findest es im Ordner „Downloads“ der Dateien-App oder über das Teilen-Menü.")}
+const NOTE="Orientierung für Selbstreflexion und Trainingsgespräche. Eigene, nicht validierte Items nach dem Stress-Erholungs-Modell (Kellmann & Kallus, 2001; Kölling et al., 2019). Keine Diagnose, keine Normwerte.";
+function pdfSingle(){const L=S.last,r=L.r,o=mk();if(!o)return savePdf(null);
+o.t("Erholung-Belastungs-Check",20,1);o.t((S.nick?S.nick+" · ":"")+new Date().toLocaleDateString("de-DE")+" · Version "+(S.v==="j"?"13 bis 17 Jahre":"8 bis 12 Jahre"),10,0,[90,105,120]);o.gap(4);
+o.t(L.bt,12,1);o.t("Erholung gesamt: "+pcs(r.rec)+"   Belastung gesamt: "+pcs(r.str)+"   Bilanz: "+sg(r.bal)+" Prozentpunkte",10);o.gap(4);
+SC.forEach((c,i)=>{const x=r.m[i];o.bar(c[0],x==null?"keine Angabe":(c[1]==="r"?["niedrig","mittel","gut"]:["gering","mittel","hoch"])[band(x)]+" ("+pcs(x)+")",x||0,c[1])});
+o.gap(2);o.t("Tipps",13,1);
+if(L.lowR!=null)o.t("Wenig Erholung bei "+SC[L.lowR][0]+": "+TIP[L.lowR],10);
+if(L.hiS!=null)o.t("Hohe Belastung bei "+SC[L.hiS][0]+": "+TIP[L.hiS],10);
+if(L.lowR==null&&L.hiS==null)o.t("Kein besonders auffälliger Bereich. Mach den Check regelmäßig, um Veränderungen zu bemerken.",10);
+if(L.warn)o.t("Sprich mit Eltern, Trainer:in, Lehrkraft oder Kinder- und Jugendärzt:in darüber. Telefonische Hilfe: Nummer gegen Kummer, 116 111 (kostenlos).",10);
+o.gap(4);o.t(NOTE,8,0,[90,105,120]);o.t("Ergebnis-Code: "+enc(),8,0,[90,105,120]);
+savePdf(o,"erholung-belastung-"+cl(S.nick,12)+".pdf")}
+function trainer(){$("#app").innerHTML=`<div class="card"><h1>Für Trainer:innen</h1>
+<p>Füge hier die Ergebnis-Codes deiner Sportler:innen ein (einer pro Zeile oder durch Leerzeichen getrennt). Die Codes geben die Kinder und Jugendlichen freiwillig an dich weiter. Es werden keine Daten an einen Server gesendet.</p>
+<label>Team-Code filtern (optional)<input type="text" id="tf" maxlength="12"></label>
+<p><textarea id="cs" rows="6" placeholder="EBC1.U13A.Mia.261206.j.…" style="width:100%;font:inherit;padding:10px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)">${esc(ld("ebk-codes",""))}</textarea></p>
+<div class="opts"><button class="p" id="go">Auswerten</button><button id="b">Zurück</button></div></div><div id="out"></div>`;
+$("#b").onclick=start;$("#go").onclick=()=>{try{localStorage.setItem("ebk-codes",$("#cs").value)}catch(e){}const tf=cl($("#tf").value,12);let L=$("#cs").value.split(/\s+/).filter(Boolean).map(dec);const bad=L.filter(x=>!x).length;L=L.filter(Boolean);
+if(tf!=="-")L=L.filter(x=>x.team.toUpperCase()===tf.toUpperCase());
+if(!L.length){$("#out").innerHTML=`<div class="card"><p>Keine gültigen Codes gefunden${bad?` (${bad} ungültig, bitte auf Tippfehler prüfen)`:""}.</p></div>`;return}
+L.sort((a,b)=>a.r.bal-b.r.bal);S.tm={L,tf,bad};
+const avg=SC.map((c,i)=>{const v=L.map(x=>x.r.m[i]).filter(x=>x!=null);return v.length?v.reduce((p,q)=>p+q,0)/v.length:null});
+const bars=SC.map((c,i)=>`<div class="row ${c[1]}"><b>${c[0]}</b> <span class="mu">${pcs(avg[i])}</span><div class="trk"><i style="width:${(avg[i]||0)*100}%"></i></div></div>`).join("");
+S.tm.avg=avg;
+$("#out").innerHTML=`<div class="card"><h2>Übersicht${tf!=="-"?" Team "+esc(tf):""} (${L.length} Personen)</h2>${bad?`<p class="mu">${bad} ungültige(r) Code(s) übersprungen.</p>`:""}
+<div class="scroll"><table><tr><th>Name</th><th>Datum</th><th>Erholung</th><th>Belastung</th><th>Bilanz</th><th>Hinweis</th></tr>${L.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.d}</td><td>${pcs(x.r.rec)}</td><td>${pcs(x.r.str)}</td><td>${sg(x.r.bal)}</td><td>${flag(x.r)?"Gespräch anbieten":""}</td></tr>`).join("")}</table></div>
+<p class="mu">Sortiert nach Bilanz (niedrigste zuerst). „Gespräch anbieten“ erscheint bei überwiegender Belastung oder hohen negativen Gefühlen.</p></div>
+<div class="card"><h2>Team-Durchschnitt je Bereich</h2>${L.length<3?'<p class="mu">Bei weniger als 3 Personen sind Durchschnitte kaum aussagekräftig und nicht anonym.</p>':""}${bars}</div>
+<div class="card ok"><h2>Hinweise für den Umgang</h2><p>Behandle die Ergebnisse vertraulich: kein Aushang, kein Ranking, keine Verwendung für Aufstellung oder Leistungsbewertung. Biete bei Auffälligkeiten ein ruhiges Einzelgespräch an und ziehe bei Bedarf Eltern oder Fachpersonen hinzu. Bei Minderjährigen empfiehlt sich die Einwilligung der Sorgeberechtigten, da es um gesundheitsnahe Angaben geht. Der Check ist keine Diagnose.</p></div>
+<div class="noprint"><button class="p" id="tp">Übersicht als PDF speichern</button><p class="mu" id="msg"></p></div>`;
+$("#tp").onclick=pdfTeam}}
+function pdfTeam(){const {L,tf,avg}=S.tm,o=mk();if(!o)return savePdf(null);
+o.t("Erholung-Belastungs-Check: Teamübersicht"+(tf!=="-"?" "+tf:""),16,1);o.t("Erstellt am "+new Date().toLocaleDateString("de-DE")+" · "+L.length+" Personen",10,0,[90,105,120]);o.gap(4);
+const xs=[18,62,88,112,138,160];o.row(["Name","Datum","Erholung","Belastung","Bilanz","Hinweis"],xs,1);
+L.forEach(x=>o.row([x.n.slice(0,22),x.d,pcs(x.r.rec),pcs(x.r.str),sg(x.r.bal),flag(x.r)?"Gespräch":""],xs));
+o.gap(6);o.t("Team-Durchschnitt je Bereich",13,1);if(L.length<3)o.t("Bei weniger als 3 Personen kaum aussagekräftig und nicht anonym.",9);
+SC.forEach((c,i)=>o.bar(c[0],pcs(avg[i]),avg[i]||0,c[1]));
+o.gap(4);o.t("Vertraulich behandeln: kein Aushang, kein Ranking, nicht für Aufstellung oder Leistungsbewertung verwenden. Bei Minderjährigen Einwilligung der Sorgeberechtigten einholen.",9);o.gap(2);o.t(NOTE,8,0,[90,105,120]);
+savePdf(o,"teamuebersicht"+(tf!=="-"?"-"+tf:"")+".pdf")}
+const ld=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
+function backup(){$("#app").innerHTML=`<div class="card"><h1>Datensicherung</h1>
+<p>Alle Daten (Verlauf und gespeicherte Trainer-Codes) liegen nur lokal auf diesem Gerät. Sichere sie regelmäßig als Datei, zum Beispiel in „Dateien“ oder iCloud Drive. Safari kann lokale Daten löschen, wenn die App lange nicht genutzt wird oder der Speicher knapp ist.</p>
+<p class="mu" id="ps">Speicherstatus wird geprüft …</p><div class="opts"><button class="p" id="ex">Sicherung speichern</button></div>
+<h2>Wiederherstellen</h2><p><input type="file" id="im" accept=".json,application/json"></p><p class="mu" id="msg"></p><button id="b">Zurück</button></div>`;
+$("#b").onclick=start;
+try{navigator.storage&&navigator.storage.persisted().then(p=>{$("#ps").textContent=p?"Dauerhafter Speicher: aktiv.":"Dauerhafter Speicher: nicht zugesichert. Installiere die App über „Zum Home-Bildschirm“ und mache regelmäßig eine Sicherung."})}catch(e){$("#ps").textContent=""}
+$("#ex").onclick=()=>{let h=[];try{h=JSON.parse(ld("ebk","[]"))}catch(e){}dlFile("ebc-sicherung-"+new Date().toISOString().slice(0,10)+".json",JSON.stringify({app:"ebc",ver:1,hist:h,codes:ld("ebk-codes","")},null,1),"application/json");msg("Sicherung erstellt (Downloads).")};
+$("#im").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(d.app!=="ebc"||!Array.isArray(d.hist))throw 0;
+let h=[];try{h=JSON.parse(ld("ebk","[]"))}catch(x){}const seen=new Set(h.map(x=>JSON.stringify(x)));d.hist.forEach(x=>{if(x&&typeof x.d==="string"&&!seen.has(JSON.stringify(x))){h.push(x);seen.add(JSON.stringify(x))}});
+h.sort((a,b)=>a.d<b.d?-1:1);localStorage.setItem("ebk",JSON.stringify(h.slice(-60)));if(typeof d.codes==="string"&&d.codes&&!ld("ebk-codes",""))localStorage.setItem("ebk-codes",d.codes);
+msg("Wiederhergestellt: "+d.hist.length+" Einträge geprüft und zusammengeführt.")}).catch(()=>msg("Die Datei ist keine gültige Sicherung."))}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+try{if("serviceWorker"in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js")}catch(e){}
+start();
+</script></body></html>
